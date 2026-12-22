@@ -1,13 +1,657 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Days</title><link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png"><style>*{box-sizing:border-box}body{font:15px system-ui;background:#f5f7f7;color:#171717;margin:24px auto;max-width:1250px;padding:0 18px}h1{color:#171717;margin-bottom:4px}button,input,select{font:inherit;padding:8px;border:1px solid #cdd8d8;border-radius:8px;background:white}button{cursor:pointer}button.active{outline:2px solid #171717}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0}.stats,.months{display:grid;gap:14px}.stats{grid-template-columns:repeat(3,1fr)}.stat,section,details{background:white;border:1px solid #dce4e4;border-radius:12px;padding:15px}.stat strong{font-size:27px;display:block}.months{grid-template-columns:repeat(4,1fr)}section{padding:10px}h3{background:#171717;color:white;text-align:center;margin:0 0 8px;padding:7px;border-radius:5px;font-size:15px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.days button{padding:7px 0;border:0;border-radius:4px;min-height:32px}.weekend{background:#e9eeee!important;color:#657373}.holiday{background:#62BCEB!important;color:#173c60}.cp{background:#F5D343!important}.rtt{background:#E85B9C!important}.halfcp{background:linear-gradient(135deg,#F5D343 50%,white 50%)!important}.halfrtt{background:linear-gradient(135deg,#E85B9C 50%,white 50%)!important}small{color:#566666}details{margin:16px 0}label{display:inline-block;margin:7px}input[type=number]{width:75px}@media(max-width:850px){.months{grid-template-columns:repeat(2,1fr)}}@media(max-width:420px){body{padding:0 8px}.months{gap:6px}section{padding:5px}.stats{gap:5px}.stat{padding:8px}.stat strong{font-size:20px}}@media print{.toolbar,details{display:none}.months{grid-template-columns:repeat(4,1fr)}body{margin:0}*{print-color-adjust:exact}}.carryrtt{background:#E85B9C!important;box-shadow:inset 0 0 0 2px #922557}.stats{margin-bottom:12px}h1{font-size:36px;letter-spacing:-1.5px}
-:root{color-scheme:light}button,input,select{color:#202020;-webkit-text-fill-color:#202020} .days button{color:#202020;-webkit-text-fill-color:#202020;background:#fff;opacity:1;font-weight:500} .days button:disabled{opacity:1} .days button.weekend{color:#455555;-webkit-text-fill-color:#455555} .days button.holiday{color:#173c60;-webkit-text-fill-color:#173c60} button.cp{color:#443500;-webkit-text-fill-color:#443500} button.rtt,button.carryrtt{color:#381124;-webkit-text-fill-color:#381124} .days button.cp{color:#443500;-webkit-text-fill-color:#443500} .days button.rtt,.days button.carryrtt{color:#381124;-webkit-text-fill-color:#381124} .days button.halfcp,.days button.halfrtt{color:#202020;-webkit-text-fill-color:#202020} .days small{color:#455555} .days button:not(:disabled):hover{outline:1px solid #171717;outline-offset:-1px}
-.optrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #dce4e4}.optrow div{flex:1;min-width:180px}.optrow strong{color:#171717}.optrow button{background:#F5D343;color:#443500} @media print{#optimizer{display:none}}
-body{border-top:5px solid #32C4BB;padding-top:12px}h1{display:inline-block;margin-top:8px}h1:after{content:'';display:block;width:68px;height:5px;margin-top:8px;background:linear-gradient(90deg,#32C4BB 25%,#62BCEB 25% 50%,#E85B9C 50% 75%,#F5D343 75%);border-radius:3px}h1+small{display:block;margin-top:8px}.stat{border-top:3px solid #32C4BB}.stat:first-child{border-top-color:#F5D343}.stat:nth-child(2){border-top-color:#E85B9C}.stat:nth-child(3){border-top-color:#62BCEB}button.active{outline:2px solid #00877e}#new,#export,.optrow button{background:#32C4BB;color:#171717;border-color:#32C4BB}summary{cursor:pointer;font-weight:650}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #00877e;outline-offset:2px}@media print{body{border:0;padding-top:0}}
-</style><h1>My Days</h1><small>Calendrier annuel de juin à mai</small><div class="toolbar"><button id="prev">←</button><select id="year"></select><button id="next">→</button><button id="new">+ Nouvelle année</button><button onclick="print()">Imprimer</button><button id="export">Sauvegarder JSON</button><button id="import">Restaurer</button><input hidden type="file" id="file" accept=".json"></div><div class="stats" id="stats"></div><details><summary>Paramètres et calcul des ATT</summary><div id="settings"></div><p id="formula"></p><small>Calcul indicatif sur une année complète. Les régularisations d’absence et la journée de solidarité éventuelle doivent être vérifiées selon les règles de l’entreprise. Le report est saisi manuellement et marqué explicitement sur le calendrier. Acquisition mensuelle arrondie au centième, plafonnée aux droits annuels.</small></details><details id="optimizer"><summary>✨ Optimiser mes congés</summary><p>Propositions de ponts et vacances à venir, en tenant compte des absences déjà saisies.</p><label>Budget maximal de jours à poser <input id="optbudget" type="number" min="1" max="20" value="5"></label><label>Classer par <select id="optsort"><option value="ratio">Meilleur rendement</option><option value="length">Repos le plus long</option></select></label><div id="optresults"></div><small>Hypothèse : samedi, dimanche et jours fériés chômés. Les demi-journées déjà posées ne sont pas modifiées. Les propositions sont alternatives, non cumulatives.</small></details><div class="toolbar" id="tools"></div><small>Cliquez sur un jour ouvré pour appliquer le type sélectionné. Cliquez à nouveau pour retirer la même absence. Les jours fériés et week-ends sont bloqués.</small><p id="notice"></p><div class="months" id="months"></div><p><small>Données conservées dans ce navigateur sur cet appareil si le stockage local est autorisé. Exportez régulièrement une sauvegarde JSON.</small></p><footer style="text-align:center;margin:30px 0 15px;
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Days</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <!-- Configuration PWA -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font: 15px system-ui;
+      background: #f5f7f7;
+      color: #171717;
+      margin: 24px auto;
+      max-width: 1250px;
+      padding: 0 18px;
+    }
+
+    h1 {
+      color: #171717;
+      margin-bottom: 4px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      padding: 8px;
+      border: 1px solid #cdd8d8;
+      border-radius: 8px;
+      background: white;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button.active {
+      outline: 2px solid #171717;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 15px 0;
+    }
+
+    .stats,
+    .months {
+      display: grid;
+      gap: 14px;
+    }
+
+    .stats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stat,
+    section,
+    details {
+      background: white;
+      border: 1px solid #dce4e4;
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .stat strong {
+      font-size: 27px;
+      display: block;
+    }
+
+    .months {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    section {
+      padding: 10px;
+    }
+
+    h3 {
+      background: #171717;
+      color: white;
+      text-align: center;
+      margin: 0 0 8px;
+      padding: 7px;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+
+    .days button {
+      padding: 7px 0;
+      border: 0;
+      border-radius: 4px;
+      min-height: 32px;
+    }
+
+    .weekend {
+      background: #e9eeee !important;
+      color: #657373;
+    }
+
+    .holiday {
+      background: #62BCEB !important;
+      color: #173c60;
+    }
+
+    .cp {
+      background: #F5D343 !important;
+    }
+
+    .rtt {
+      background: #E85B9C !important;
+    }
+
+    .halfcp {
+      background: linear-gradient(135deg, #F5D343 50%, white 50%) !important;
+    }
+
+    .halfrtt {
+      background: linear-gradient(135deg, #E85B9C 50%, white 50%) !important;
+    }
+
+    small {
+      color: #566666;
+    }
+
+    details {
+      margin: 16px 0;
+    }
+
+    label {
+      display: inline-block;
+      margin: 7px;
+    }
+
+    input[type=number] {
+      width: 75px;
+    }
+
+    @media (max-width:850px) {
+      .months {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width:420px) {
+      body {
+        padding: 0 8px;
+      }
+
+      .months {
+        gap: 6px;
+      }
+
+      section {
+        padding: 5px;
+      }
+
+      .stats {
+        gap: 5px;
+      }
+
+      .stat {
+        padding: 8px;
+      }
+
+      .stat strong {
+        font-size: 20px;
+      }
+    }
+
+    @media print {
+
+      .toolbar,
+      details {
+        display: none;
+      }
+
+      .months {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      body {
+        margin: 0;
+      }
+
+      * {
+        print-color-adjust: exact;
+      }
+    }
+
+    .carryrtt {
+      background: #E85B9C !important;
+      box-shadow: inset 0 0 0 2px #922557;
+    }
+
+    .stats {
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 36px;
+      letter-spacing: -1.5px;
+    }
+
+    :root {
+      color-scheme: light;
+    }
+
+    button,
+    input,
+    select {
+      color: #202020;
+      -webkit-text-fill-color: #202020;
+    }
+
+    .days button {
+      color: #202020;
+      -webkit-text-fill-color: #202020;
+      background: #fff;
+      opacity: 1;
+      font-weight: 500;
+    }
+
+    .days button:disabled {
+      opacity: 1;
+    }
+
+    .days button.weekend {
+      color: #455555;
+      -webkit-text-fill-color: #455555;
+    }
+
+    .days button.holiday {
+      color: #173c60;
+      -webkit-text-fill-color: #173c60;
+    }
+
+    button.cp {
+      color: #443500;
+      -webkit-text-fill-color: #443500;
+    }
+
+    button.rtt,
+    button.carryrtt {
+      color: #381124;
+      -webkit-text-fill-color: #381124;
+    }
+
+    .days button.cp {
+      color: #443500;
+      -webkit-text-fill-color: #443500;
+    }
+
+    .days button.rtt,
+    .days button.carryrtt {
+      color: #381124;
+      -webkit-text-fill-color: #381124;
+    }
+
+    .days button.halfcp,
+    .days button.halfrtt {
+      color: #202020;
+      -webkit-text-fill-color: #202020;
+    }
+
+    .days small {
+      color: #455555;
+    }
+
+    .days button:not(:disabled):hover {
+      outline: 1px solid #171717;
+      outline-offset: -1px;
+    }
+
+    .optrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid #dce4e4;
+    }
+
+    .optrow div {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .optrow strong {
+      color: #171717;
+    }
+
+    .optrow button {
+      background: #F5D343;
+      color: #443500;
+    }
+
+    @media print {
+      #optimizer {
+        display: none;
+      }
+    }
+
+    body {
+      border-top: 5px solid #32C4BB;
+      padding-top: 12px;
+    }
+
+    h1 {
+      display: inline-block;
+      margin-top: 8px;
+    }
+
+    h1:after {
+      content: '';
+      display: block;
+      width: 68px;
+      height: 5px;
+      margin-top: 8px;
+      background: linear-gradient(90deg, #32C4BB 25%, #62BCEB 25% 50%, #E85B9C 50% 75%, #F5D343 75%);
+      border-radius: 3px;
+    }
+
+    h1+small {
+      display: block;
+      margin-top: 8px;
+    }
+
+    .stat {
+      border-top: 3px solid #32C4BB;
+    }
+
+    .stat:first-child {
+      border-top-color: #F5D343;
+    }
+
+    .stat:nth-child(2) {
+      border-top-color: #E85B9C;
+    }
+
+    .stat:nth-child(3) {
+      border-top-color: #62BCEB;
+    }
+
+    button.active {
+      outline: 2px solid #00877e;
+    }
+
+    #new,
+    #export,
+    .optrow button {
+      background: #32C4BB;
+      color: #171717;
+      border-color: #32C4BB;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #00877e;
+      outline-offset: 2px;
+    }
+
+    @media print {
+      body {
+        border: 0;
+        padding-top: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>My Days</h1>
+  <small>Calendrier annuel de juin à mai</small>
+  <div class="toolbar">
+    <button id="prev">←</button>
+    <select id="year">
+    </select>
+    <button id="next">→</button>
+    <button id="new">+ Nouvelle année</button>
+    <button onclick="print()">Imprimer</button>
+    <button id="export">Sauvegarder JSON</button>
+    <button id="import">Restaurer</button>
+    <input hidden type="file" id="file" accept=".json">
+  </div>
+  <div class="stats" id="stats">
+  </div>
+  <details>
+    <summary>Paramètres et calcul des ATT</summary>
+    <div id="settings">
+    </div>
+    <p id="formula">
+    </p>
+    <small>Calcul indicatif sur une année complète. Les régularisations d’absence et la journée de solidarité éventuelle
+      doivent être vérifiées selon les règles de l’entreprise. Le report est saisi manuellement et marqué explicitement
+      sur le calendrier. Acquisition mensuelle arrondie au centième, plafonnée aux droits annuels.</small>
+  </details>
+  <details id="optimizer">
+    <summary>✨ Optimiser mes congés</summary>
+    <p>Propositions de ponts et vacances à venir, en tenant compte des absences déjà saisies.</p>
+    <label>Budget maximal de jours à poser <input id="optbudget" type="number" min="1" max="20" value="5">
+    </label>
+    <label>Classer par <select id="optsort">
+        <option value="ratio">Meilleur rendement</option>
+        <option value="length">Repos le plus long</option>
+      </select>
+    </label>
+    <div id="optresults">
+    </div>
+    <small>Hypothèse : samedi, dimanche et jours fériés chômés. Les demi-journées déjà posées ne sont pas modifiées. Les
+      propositions sont alternatives, non cumulatives.</small>
+  </details>
+  <div class="toolbar" id="tools">
+  </div>
+  <small>Cliquez sur un jour ouvré pour appliquer le type sélectionné. Cliquez à nouveau pour retirer la même absence.
+    Les jours fériés et week-ends sont bloqués.</small>
+  <p id="notice">
+  </p>
+  <div class="months" id="months">
+  </div>
+  <p>
+    <small>Données conservées dans ce navigateur sur cet appareil si le stockage local est autorisé. Exportez
+      régulièrement une sauvegarde JSON.</small>
+  </p>
+  <footer style="text-align:center;margin:30px 0 15px;
 padding-top:18px;border-top:1px solid #dce4e4;
 font-size:12px;color:#666;">
-  <strong>My Days · Version 1.0</strong><br>
-  Conçu par Celia Belmokhtar — caelizway<br>
-  © 2026 — Tous droits réservés
-</footer><script>
-const $=id=>document.getElementById(id), key='my-days-collegues-v1';let db={};try{let s=localStorage.getItem(key);if(s)db=JSON.parse(s)}catch(e){}let nowInit=new Date(),y=nowInit.getFullYear()-(nowInit.getMonth()<5?1:0),mode='cp';const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,date=(y,m,d)=>new Date(y,m-1,d,12),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);function easter(y){let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),v=h+l-7*m+114;return date(y,Math.floor(v/31),v%31+1)}function holidays(y){let out={};for(let z of [y,y+1]){for(let [m,d,n] of [[1,1,'Jour de l’an'],[5,1,'Fête du travail'],[5,8,'Victoire 1945'],[7,14,'Fête nationale'],[8,15,'Assomption'],[11,1,'Toussaint'],[11,11,'Armistice'],[12,25,'Noël']])out[fmt(date(z,m,d))]=n;for(let [n,t] of [[1,'Lundi de Pâques'],[39,'Ascension'],[50,'Lundi de Pentecôte']])out[fmt(add(easter(z),n))]=t}return out}function weekend(d){return d.getDay()==0||d.getDay()==6}function save(){try{localStorage.setItem(key,JSON.stringify(db));$('notice').textContent=''}catch(e){$('notice').textContent='Stockage local indisponible : exportez votre sauvegarde.'}}function ensure(){if(!db[y])db[y]={cp:25,advance:0,base:25,forfait:218,report:0,adjust:0,days:{}}}function render(){ensure();let r=db[y],h=holidays(y),total=0,w=0,j=0;for(let d=date(y,6,1);d<date(y+1,6,1);d=add(d,1)){total++;if(weekend(d))w++;else if(h[fmt(d)])j++}let att=total-w-j-r.base-r.forfait+r.adjust,cp=0,rt=0,early=0;for(let [d,t] of Object.entries(r.days)){let n=t.startsWith('half')?.5:1;if(t.endsWith('cp'))cp+=n;else if(t.endsWith('rtt')){rt+=n;if(t==='carryrtt'||t==='halfcarryrtt')early+=n}}let used=Math.min(r.report,early),expired=new Date()>date(y,8,31)&&fmt(new Date())!==`${y}-08-31`,carry=expired?0:r.report-used;let now=new Date(), months=Math.max(0,Math.min(12,(now.getFullYear()-y)*12+now.getMonth()-5)), acquired=Math.min(att,Math.round(att/12*100)/100*months), actual=0;for(let [d,t] of Object.entries(r.days)){if(d<=fmt(now)&&t.endsWith('rtt')&&!t.includes('carry'))actual+=t.startsWith('half')?.5:1}let num=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2});$('stats').innerHTML=`<div class="stat"><small>CP restants</small><strong style="color:#806000">${num(r.cp-cp-r.advance)}</strong>${num(cp)} posés + ${num(r.advance)} anticipés / ${r.cp}</div><div class="stat"><small>ATT prévisionnels</small><strong style="color:#a32a64">${num(att-rt+used+carry)}</strong>${num(rt)} posés / ${num(att)} + report</div><div class="stat"><small>ATT disponibles à ce jour</small><strong style="color:#a32a64">${num(acquired-actual+carry)}</strong>${num(acquired)} acquis · ${num(actual)} pris hors report</div>`;$('year').innerHTML=Object.keys(db).sort().map(z=>`<option value="${z}" ${+z===y?'selected':''}>${z} – ${+z+1}</option>`).join('');$('settings').innerHTML=[['cp','CP personnels',0,60],['advance','CP anticipés',0,60],['base','CP de référence ATT',0,60],['forfait','Forfait jours',0,366],['report','ATT reportés',0,2],['adjust','Ajustement ATT',-50,50]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" step="0.5" value="${r[k]}" data-k="${k}"></label>`).join('');$('settings').querySelectorAll('input').forEach(e=>e.onchange=()=>{if(e.checkValidity()&&e.value!==''){r[e.dataset.k]=+e.value;save()}render()});$('formula').textContent=`${total} jours − ${w} week-ends − ${j} fériés ouvrés − ${r.base} CP − ${r.forfait} forfait + (${r.adjust}) = ${num(att)} ATT, soit ${num(att/12)} par mois.`;$('tools').innerHTML=[['cp','CP'],['rtt','RTT / ATT'],['carryrtt','RTT reporté'],['halfcp','½ CP'],['halfrtt','½ RTT'],['erase','Effacer']].map(([k,l])=>`<button class="${k} ${mode===k?'active':''}" data-mode="${k}">${l}</button>`).join('')+'<span class="holiday" style="padding:8px;border-radius:5px">Férié</span>';$('tools').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});$('months').innerHTML='';for(let i=0;i<12;i++){let d=date(y,6+i,1),month=d.getMonth(),s=document.createElement('section');s.innerHTML=`<h3>${d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</h3><div class="days">${['L','M','M','J','V','S','D'].map(x=>`<small>${x}</small>`).join('')}</div>`;let grid=s.lastChild;for(let n=0;n<42;n++){let day=n-(d.getDay()+6)%7+1,t=date(y,6+i,day);if(day<1||t.getMonth()!=month){grid.append(document.createElement('span'));continue}let k=fmt(t),b=document.createElement('button');b.textContent=day;b.className=h[k]?'holiday':weekend(t)?'weekend':r.days[k]||'';b.title=(r.days[k]==='carryrtt'?'RTT reporté · ':'')+k+(h[k]?' · '+h[k]:r.days[k]?' · '+r.days[k]:'');b.disabled=!!h[k]||weekend(t);b.onclick=()=>{if(mode==='carryrtt'&&k>`${y}-08-31`){alert('Report à utiliser avant fin août');return}if(mode==='erase'||r.days[k]===mode)delete r.days[k];else r.days[k]=mode;save();render()};grid.append(b)}$('months').append(s)}optimize(r,h,r.cp-cp-r.advance,att-rt+used+carry)}function optimize(r,h,cpLeft,rttLeft){let budget=Math.max(0,Math.min(20,Number($('optbudget').value)||0,Math.floor(Math.max(0,cpLeft))+Math.floor(Math.max(0,rttLeft)))),start=date(y,6,1),end=date(y+1,5,31),today=fmt(new Date()),items=[];let off=d=>weekend(d)||!!h[fmt(d)]||['cp','rtt','carryrtt'].includes(r.days[fmt(d)]);for(let a=start;a<=end;a=add(a,1)){if(fmt(a)<today||!off(a))continue;if(a>start&&fmt(add(a,-1))>=today&&off(add(a,-1)))continue;let need=[];for(let b=a;b<=end&&Math.round((b-a)/86400000)<30;b=add(b,1)){let k=fmt(b);if(!off(b)){if(r.days[k])break;need.push(k)}if(need.length>budget)break;if(!off(b)||!need.length||(b<end&&off(add(b,1))))continue;let len=Math.round((b-a)/86400000)+1;if(len>=3)items.push({a,b,len,need:[...need],ratio:len/need.length})}}items.sort((a,b)=>$('optsort').value==='length'?b.len-a.len||b.ratio-a.ratio:b.ratio-a.ratio||b.len-a.len);let chosen=[];for(let v of items){if(chosen.some(x=>fmt(x.a)===fmt(v.a)&&fmt(x.b)===fmt(v.b)))continue;chosen.push(v);if(chosen.length===12)break}let df=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});$('optresults').innerHTML=chosen.length?'':'<p>Aucune proposition avec ce budget sur cet exercice.</p>';for(let v of chosen){let el=document.createElement('div');el.className='optrow';el.innerHTML=`<div><strong>${v.len} jours de repos pour ${v.need.length} jour(s) posé(s)</strong><br>${df(v.a)} – ${df(v.b)}<br><small>À poser : ${v.need.map(k=>k.split('-').reverse().join('/')).join(', ')}</small></div>`;for(let [type,left,label] of [['cp',cpLeft,'Poser en CP'],['rtt',rttLeft,'Poser en RTT']]){if(left<v.need.length)continue;let btn=document.createElement('button');btn.textContent=label;btn.className=type;btn.onclick=()=>{if(v.need.some(k=>r.days[k]))return;if(confirm(`Poser ${v.need.length} jour(s) en ${type.toUpperCase()} ?`)){v.need.forEach(k=>r.days[k]=type);save();render()}};el.append(btn)}$('optresults').append(el)}}$('optbudget').onchange=$('optsort').onchange=()=>render();$('year').onchange=e=>{y=+e.target.value;render()};$('prev').onclick=()=>{y--;ensure();save();render()};$('next').onclick=()=>{y++;ensure();save();render()};$('new').onclick=()=>{let z=prompt('Année de début (ex. 2027)',y+1);if(z&&/^\d{4}$/.test(z)&&+z>=1900&&+z<=2200){y=+z;ensure();save();render()}};$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='my-days-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)};$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(!Object.keys(v).length||!Object.entries(v).every(([k,r])=>/^\d{4}$/.test(k)&&['cp','advance','base','forfait','report','adjust'].every(x=>Number.isFinite(r[x]))&&r.days&&Object.entries(r.days).every(([d,t])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&['cp','rtt','halfcp','halfrtt','carryrtt'].includes(t))))throw Error();if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){db=v;y=+Object.keys(db).sort().pop();save();render()}}catch(e){alert('Sauvegarde invalide')} $('file').value=''};if(!Object.keys(db).length){let z=prompt('Bienvenue dans My Days ! Année de début de votre période (ex. 2026)',y);if(z&&/^\d{4}$/.test(z)&&+z>=1900&&+z<=2200)y=+z;ensure();save();$('settings').parentElement.open=true;}render();</script></html>
+    <strong>My Days · Version 1.1</strong>
+    <br>
+    Conçu par Celia Belmokhtar — caelizway<br>
+    © 2026 — Tous droits réservés
+  </footer>
+  <!-- Logique métier My Days -->
+  <script>
+    const $ = id => document.getElementById(id), key = 'my-days-collegues-v1';
+    let db = {};
+    try {
+      let s = localStorage.getItem(key);
+      if (s)
+        db = JSON.parse(s);
+    }
+    catch (e) { }
+    let nowInit = new Date(), y = nowInit.getFullYear() - (nowInit.getMonth() < 5 ? 1 : 0), mode = 'cp';
+    const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, date = (y, m, d) => new Date(y, m - 1, d, 12), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+    // Calcul des jours fériés mobiles
+    function easter(y) { let a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), v = h + l - 7 * m + 114; return date(y, Math.floor(v / 31), v % 31 + 1); }
+    // Jours fériés français
+    function holidays(y) {
+      let out = {}; for (let z of [y, y + 1]) {
+        for (let [m, d, n] of [[1, 1, 'Jour de l’an'], [5, 1, 'Fête du travail'], [5, 8, 'Victoire 1945'], [7, 14, 'Fête nationale'], [8, 15, 'Assomption'], [11, 1, 'Toussaint'], [11, 11, 'Armistice'], [12, 25, 'Noël']])
+          out[fmt(date(z, m, d))] = n;
+        for (let [n, t] of [[1, 'Lundi de Pâques'], [39, 'Ascension'], [50, 'Lundi de Pentecôte']])
+          out[fmt(add(easter(z), n))] = t;
+      } return out;
+    }
+    function weekend(d) { return d.getDay() == 0 || d.getDay() == 6; }
+    // Sauvegarde locale : clé historique conservée
+    function save() {
+      try {
+        localStorage.setItem(key, JSON.stringify(db));
+        $('notice').textContent = '';
+      }
+      catch (e) {
+        $('notice').textContent = 'Stockage local indisponible : exportez votre sauvegarde.';
+      }
+    }
+    // Initialisation des droits annuels
+    function ensure() {
+      if (!db[y])
+        db[y] = { cp: 25, advance: 0, base: 25, forfait: 218, report: 0, adjust: 0, days: {} };
+    }
+    // Calcul des compteurs et affichage du calendrier
+    function render() {
+      ensure(); let r = db[y], h = holidays(y), total = 0, w = 0, j = 0; for (let d = date(y, 6, 1); d < date(y + 1, 6, 1); d = add(d, 1)) {
+        total++;
+        if (weekend(d))
+          w++;
+        else if (h[fmt(d)])
+          j++;
+      } let att = total - w - j - r.base - r.forfait + r.adjust, cp = 0, rt = 0, early = 0; for (let [d, t] of Object.entries(r.days)) {
+        let n = t.startsWith('half') ? .5 : 1;
+        if (t.endsWith('cp'))
+          cp += n;
+        else if (t.endsWith('rtt')) {
+          rt += n;
+          if (t === 'carryrtt' || t === 'halfcarryrtt')
+            early += n;
+        }
+      } let used = Math.min(r.report, early), expired = new Date() > date(y, 8, 31) && fmt(new Date()) !== `${y}-08-31`, carry = expired ? 0 : r.report - used; let now = new Date(), months = Math.max(0, Math.min(12, (now.getFullYear() - y) * 12 + now.getMonth() - 5)), acquired = Math.min(att, Math.round(att / 12 * 100) / 100 * months), actual = 0; for (let [d, t] of Object.entries(r.days)) {
+        if (d <= fmt(now) && t.endsWith('rtt') && !t.includes('carry'))
+          actual += t.startsWith('half') ? .5 : 1;
+      } let num = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }); $('stats').innerHTML = `<div class="stat"><small>CP restants</small><strong style="color:#806000">${num(r.cp - cp - r.advance)}</strong>${num(cp)} posés + ${num(r.advance)} anticipés / ${r.cp}</div><div class="stat"><small>ATT prévisionnels</small><strong style="color:#a32a64">${num(att - rt + used + carry)}</strong>${num(rt)} posés / ${num(att)} + report</div><div class="stat"><small>ATT disponibles à ce jour</small><strong style="color:#a32a64">${num(acquired - actual + carry)}</strong>${num(acquired)} acquis · ${num(actual)} pris hors report</div>`; $('year').innerHTML = Object.keys(db).sort().map(z => `<option value="${z}" ${+z === y ? 'selected' : ''}>${z} – ${+z + 1}</option>`).join(''); $('settings').innerHTML = [['cp', 'CP personnels', 0, 60], ['advance', 'CP anticipés', 0, 60], ['base', 'CP de référence ATT', 0, 60], ['forfait', 'Forfait jours', 0, 366], ['report', 'ATT reportés', 0, 2], ['adjust', 'Ajustement ATT', -50, 50]].map(([k, l, min, max]) => `<label>${l} <input type="number" min="${min}" max="${max}" step="0.5" value="${r[k]}" data-k="${k}"></label>`).join(''); $('settings').querySelectorAll('input').forEach(e => e.onchange = () => {
+        if (e.checkValidity() && e.value !== '') {
+          r[e.dataset.k] = +e.value;
+          save();
+        } render();
+      }); $('formula').textContent = `${total} jours − ${w} week-ends − ${j} fériés ouvrés − ${r.base} CP − ${r.forfait} forfait + (${r.adjust}) = ${num(att)} ATT, soit ${num(att / 12)} par mois.`; $('tools').innerHTML = [['cp', 'CP'], ['rtt', 'RTT / ATT'], ['carryrtt', 'RTT reporté'], ['halfcp', '½ CP'], ['halfrtt', '½ RTT'], ['erase', 'Effacer']].map(([k, l]) => `<button class="${k} ${mode === k ? 'active' : ''}" data-mode="${k}">${l}</button>`).join('') + '<span class="holiday" style="padding:8px;border-radius:5px">Férié</span>'; $('tools').querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.mode; render(); }); $('months').innerHTML = ''; for (let i = 0; i < 12; i++) {
+        let d = date(y, 6 + i, 1), month = d.getMonth(), s = document.createElement('section');
+        s.innerHTML = `<h3>${d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</h3><div class="days">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<small>${x}</small>`).join('')}</div>`;
+        let grid = s.lastChild;
+        for (let n = 0; n < 42; n++) {
+          let day = n - (d.getDay() + 6) % 7 + 1, t = date(y, 6 + i, day);
+          if (day < 1 || t.getMonth() != month) {
+            grid.append(document.createElement('span'));
+            continue;
+          }
+          let k = fmt(t), b = document.createElement('button');
+          b.textContent = day;
+          b.className = h[k] ? 'holiday' : weekend(t) ? 'weekend' : r.days[k] || '';
+          b.title = (r.days[k] === 'carryrtt' ? 'RTT reporté · ' : '') + k + (h[k] ? ' · ' + h[k] : r.days[k] ? ' · ' + r.days[k] : '');
+          b.disabled = !!h[k] || weekend(t);
+          b.onclick = () => {
+            if (mode === 'carryrtt' && k > `${y}-08-31`) {
+              alert('Report à utiliser avant fin août');
+              return;
+            } if (mode === 'erase' || r.days[k] === mode)
+              delete r.days[k];
+            else
+              r.days[k] = mode; save(); render();
+          };
+          grid.append(b);
+        }
+        $('months').append(s);
+      } optimize(r, h, r.cp - cp - r.advance, att - rt + used + carry);
+    }
+    // Suggestions de ponts et congés
+    function optimize(r, h, cpLeft, rttLeft) {
+      let budget = Math.max(0, Math.min(20, Number($('optbudget').value) || 0, Math.floor(Math.max(0, cpLeft)) + Math.floor(Math.max(0, rttLeft)))), start = date(y, 6, 1), end = date(y + 1, 5, 31), today = fmt(new Date()), items = []; let off = d => weekend(d) || !!h[fmt(d)] || ['cp', 'rtt', 'carryrtt'].includes(r.days[fmt(d)]); for (let a = start; a <= end; a = add(a, 1)) {
+        if (fmt(a) < today || !off(a))
+          continue;
+        if (a > start && fmt(add(a, -1)) >= today && off(add(a, -1)))
+          continue;
+        let need = [];
+        for (let b = a; b <= end && Math.round((b - a) / 86400000) < 30; b = add(b, 1)) {
+          let k = fmt(b);
+          if (!off(b)) {
+            if (r.days[k])
+              break;
+            need.push(k);
+          }
+          if (need.length > budget)
+            break;
+          if (!off(b) || !need.length || (b < end && off(add(b, 1))))
+            continue;
+          let len = Math.round((b - a) / 86400000) + 1;
+          if (len >= 3)
+            items.push({ a, b, len, need: [...need], ratio: len / need.length });
+        }
+      } items.sort((a, b) => $('optsort').value === 'length' ? b.len - a.len || b.ratio - a.ratio : b.ratio - a.ratio || b.len - a.len); let chosen = []; for (let v of items) {
+        if (chosen.some(x => fmt(x.a) === fmt(v.a) && fmt(x.b) === fmt(v.b)))
+          continue;
+        chosen.push(v);
+        if (chosen.length === 12)
+          break;
+      } let df = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }); $('optresults').innerHTML = chosen.length ? '' : '<p>Aucune proposition avec ce budget sur cet exercice.</p>'; for (let v of chosen) {
+        let el = document.createElement('div');
+        el.className = 'optrow';
+        el.innerHTML = `<div><strong>${v.len} jours de repos pour ${v.need.length} jour(s) posé(s)</strong><br>${df(v.a)} – ${df(v.b)}<br><small>À poser : ${v.need.map(k => k.split('-').reverse().join('/')).join(', ')}</small></div>`;
+        for (let [type, left, label] of [['cp', cpLeft, 'Poser en CP'], ['rtt', rttLeft, 'Poser en RTT']]) {
+          if (left < v.need.length)
+            continue;
+          let btn = document.createElement('button');
+          btn.textContent = label;
+          btn.className = type;
+          btn.onclick = () => {
+            if (v.need.some(k => r.days[k]))
+              return; if (confirm(`Poser ${v.need.length} jour(s) en ${type.toUpperCase()} ?`)) {
+                v.need.forEach(k => r.days[k] = type);
+                save();
+                render();
+              }
+          };
+          el.append(btn);
+        }
+        $('optresults').append(el);
+      }
+    }
+    $('optbudget').onchange = $('optsort').onchange = () => render();
+    $('year').onchange = e => { y = +e.target.value; render(); };
+    $('prev').onclick = () => { y--; ensure(); save(); render(); };
+    $('next').onclick = () => { y++; ensure(); save(); render(); };
+    $('new').onclick = () => {
+      let z = prompt('Année de début (ex. 2027)', y + 1); if (z && /^\d{4}$/.test(z) && +z >= 1900 && +z <= 2200) {
+        y = +z;
+        ensure();
+        save();
+        render();
+      }
+    };
+    // Export de la sauvegarde JSON
+    $('export').onclick = () => { let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })); a.download = 'my-days-sauvegarde.json'; a.click(); URL.revokeObjectURL(a.href); };
+    // Restauration de la sauvegarde JSON
+    $('import').onclick = () => $('file').click();
+    $('file').onchange = async (e) => {
+      try {
+        let v = JSON.parse(await e.target.files[0].text());
+        if (!Object.keys(v).length || !Object.entries(v).every(([k, r]) => /^\d{4}$/.test(k) && ['cp', 'advance', 'base', 'forfait', 'report', 'adjust'].every(x => Number.isFinite(r[x])) && r.days && Object.entries(r.days).every(([d, t]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && ['cp', 'rtt', 'halfcp', 'halfrtt', 'carryrtt'].includes(t))))
+          throw Error();
+        if (confirm('Remplacer les données actuelles par cette sauvegarde ?')) {
+          db = v;
+          y = +Object.keys(db).sort().pop();
+          save();
+          render();
+        }
+      }
+      catch (e) {
+        alert('Sauvegarde invalide');
+      } $('file').value = '';
+    };
+    if (!Object.keys(db).length) {
+      let z = prompt('Bienvenue dans My Days ! Année de début de votre période (ex. 2026)', y);
+      if (z && /^\d{4}$/.test(z) && +z >= 1900 && +z <= 2200)
+        y = +z;
+      ensure();
+      save();
+      $('settings').parentElement.open = true;
+    }
+    render();
+  </script>
+  <!-- Activation du mode hors connexion -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .catch(error => console.error('PWA error:', error));
+      });
+    }
+  </script>
+</body>
+
+</html>
